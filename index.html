@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 29-11-2026 02:20</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 10-12-2026 00:40</div>
     
     <header>
       <div class="logo-container">
@@ -1695,7 +1695,6 @@
     let authUser = null;
     let collection = [];
     let realtimeChannel = null;
-    let albumDeck = [];
 
     // --- B. Affichage, filtres & recherche ---
     let currentFilter = 'all';
@@ -3676,23 +3675,47 @@
     }
 
     function getRandomAlbum() {
-      const owned = collection
-        .map((album, index) => ({ album, index }))
-        .filter(item => !item.album.isWantlist);
+  const owned = collection.filter(album => !album.isWantlist);
+  if (!owned.length) return;
 
-      if (!owned.length) return;
+  const STORAGE_KEY = 'phonotheque_drawn_ids_v1';
+  let drawnIds = [];
 
-      if (albumDeck.length === 0) {
-        albumDeck = [...owned];
-        for (let i = albumDeck.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [albumDeck[i], albumDeck[j]] = [albumDeck[j], albumDeck[i]];
-        }
-      }
+  try {
+    drawnIds = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch (e) {
+    drawnIds = [];
+  }
 
-      const picked = albumDeck.pop();
-      showDetails(picked.index);
-    }
+  // On garde uniquement les albums possédés pas encore tirés
+  const drawnSet = new Set(drawnIds);
+  let remaining = owned.filter(album => !drawnSet.has(album.id));
+
+  // Si toute la collection est passée, on réinitialise le cycle (en évitant juste le tout dernier tiré)
+  if (remaining.length === 0) {
+    const lastDrawnId = drawnIds[drawnIds.length - 1];
+    drawnIds = [];
+    remaining = owned.length > 1
+      ? owned.filter(album => album.id !== lastDrawnId)
+      : [...owned];
+  }
+
+  // Mélange de Fisher-Yates sur les albums restants
+  for (let i = remaining.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+  }
+
+  const picked = remaining[0];
+  drawnIds.push(picked.id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(drawnIds));
+
+  // Retrouve l'index exact actuel dans collection
+  const realIndex = collection.findIndex(a => a.id === picked.id);
+  if (realIndex !== -1) {
+    showDetails(realIndex);
+  }
+}
 
     function closeModal(id, event) {
       if (event && event.stopPropagation) event.stopPropagation();
