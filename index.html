@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 10-12-2026 00:40</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 10-12-2026 01:00</div>
     
     <header>
       <div class="logo-container">
@@ -3678,40 +3678,43 @@
   const owned = collection.filter(album => !album.isWantlist);
   if (!owned.length) return;
 
-  const STORAGE_KEY = 'phonotheque_drawn_ids_v1';
-  let drawnIds = [];
+  // Fabrique un identifiant unique infaillible même si .id n'existe pas
+  const getAlbumKey = (album) =>
+    String(album.id ?? album.discogs_id ?? `${album.artist || ''}|${album.title || ''}|${album.year || ''}`);
+
+  const STORAGE_KEY = 'phonotheque_drawn_keys_v2';
+  let drawnKeys = [];
 
   try {
-    drawnIds = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    drawnKeys = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
   } catch (e) {
-    drawnIds = [];
+    drawnKeys = [];
   }
 
-  // On garde uniquement les albums possédés pas encore tirés
-  const drawnSet = new Set(drawnIds);
-  let remaining = owned.filter(album => !drawnSet.has(album.id));
+  const drawnSet = new Set(drawnKeys);
+  let remaining = owned.filter(album => !drawnSet.has(getAlbumKey(album)));
 
-  // Si toute la collection est passée, on réinitialise le cycle (en évitant juste le tout dernier tiré)
+  // Si toute la collection est passée, on réinitialise le cycle
   if (remaining.length === 0) {
-    const lastDrawnId = drawnIds[drawnIds.length - 1];
-    drawnIds = [];
+    const lastKey = drawnKeys[drawnKeys.length - 1];
+    drawnKeys = [];
     remaining = owned.length > 1
-      ? owned.filter(album => album.id !== lastDrawnId)
+      ? owned.filter(album => getAlbumKey(album) !== lastKey)
       : [...owned];
   }
 
-  // Mélange de Fisher-Yates sur les albums restants
+  // Mélange de Fisher-Yates
   for (let i = remaining.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
   }
 
   const picked = remaining[0];
-  drawnIds.push(picked.id);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(drawnIds));
+  const pickedKey = getAlbumKey(picked);
+  drawnKeys.push(pickedKey);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(drawnKeys));
 
-  // Retrouve l'index exact actuel dans collection
-  const realIndex = collection.findIndex(a => a.id === picked.id);
+  const realIndex = collection.findIndex(a => getAlbumKey(a) === pickedKey);
   if (realIndex !== -1) {
     showDetails(realIndex);
   }
