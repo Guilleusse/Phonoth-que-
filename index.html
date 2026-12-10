@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 10-12-2026 01:00</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 11-12-2026 00:45</div>
     
     <header>
       <div class="logo-container">
@@ -2312,9 +2312,28 @@
       return 1;
     }
 
-    // =========================================================================
+       // =========================================================================
     // 11. STATISTIQUES & COMPTEURS DYNAMIQUES
     // =========================================================================
+    function getRandomDrawnCount() {
+      try {
+        const arr = JSON.parse(localStorage.getItem('phonotheque_drawn_keys_v2') || '[]');
+        return Array.isArray(arr) ? arr.length : 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function resetRandomHistory() {
+      const drawnCount = getRandomDrawnCount();
+      if (drawnCount === 0) return;
+
+      if (confirm(`Remettre à zéro l'historique du tirage au hasard (${drawnCount} albums tirés) ?`)) {
+        localStorage.removeItem('phonotheque_drawn_keys_v2');
+        openStatsModal(); // Actualise immédiatement le compteur dans la modale
+      }
+    }
+
     function openStatsModal() {
       lockBodyScroll();
       let countVinyle = 0;
@@ -2364,11 +2383,13 @@
         }
       });
 
+      const ownedTotal = collection.length - countWantlist;
+      const drawnCount = getRandomDrawnCount();
       const formattedPrice = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(totalPrice);
 
       document.getElementById("statsModalContent").innerHTML = `
         <div class="details-row"><span class="details-label">Nb réel de disques :</span><span class="details-val">${totalDiscsPhysical}</span></div>
-        <div class="details-row"><span class="details-label">Nb de vignettes dans l'appli :</span><span class="details-val">${collection.length - countWantlist}</span></div>
+        <div class="details-row"><span class="details-label">Nb de vignettes dans l'appli :</span><span class="details-val">${ownedTotal}</span></div>
         <div class="details-row"><span class="details-label">Nb réel de vinyles : <span class="stat-dot dot-vinyle"></span></span><span class="details-val">${countVinyle}</span></div>
         <div class="details-row"><span class="details-label">Nb réel de CD : <span class="stat-dot dot-cd"></span></span><span class="details-val">${countCD}</span></div>
         <div class="details-row"><span class="details-label">Nb réel de CD-R : <span class="stat-dot dot-cdr"></span></span><span class="details-val">${countCDr}</span></div>
@@ -2377,8 +2398,10 @@
         <div class="details-row"><span class="details-label">Éditions audiophiles : <span class="stat-dot dot-audiophile"></span></span><span class="details-val">${countAudiophile}</span></div>
         <div class="details-row"><span class="details-label">Liste de souhaits : <span class="stat-dot dot-wantlist"></span></span><span class="details-val">${countWantlist}</span></div>
         <div class="details-row"><span class="details-label">Valeur estimée :</span><span class="details-val">${formattedPrice}</span></div>
+        <div class="details-row"><span class="details-label">Tirages au hasard effectués :</span><span class="details-val">${drawnCount} / ${ownedTotal}</span></div>
         <div class="details-row" style="border-bottom: none;"><span class="details-label">Nb de vignettes dans Supabase :</span><span class="details-val">${collection.length}</span></div> 
         <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px; text-align: center;">
+          <button class="btn-secondary" style="width: 100%; justify-content: center; background: var(--bg-color);" onclick="resetRandomHistory()">🎲 RAZ du tirage au hasard (${drawnCount} / ${ownedTotal})</button>
           <button class="btn-secondary" style="width: 100%; justify-content: center; background: var(--bg-color);" onclick="toggleTheme()">🌓 Activer / Désactiver le mode Clair</button>
           <button class="btn-secondary btn-danger-soft" style="width: 100%; justify-content: center; border-color: rgba(239, 68, 68, 0.4); color: var(--danger);" onclick="clearCollection()">🗑️ Vider toute la phonothèque</button>
         </div>
@@ -2386,7 +2409,7 @@
       
       document.getElementById("statsModal").classList.add("active");
     }
-      
+     
     function updateFilterCounts() {
       if (typeof collection === 'undefined' || !Array.isArray(collection)) return;
 
