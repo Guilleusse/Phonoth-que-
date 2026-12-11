@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 11-12-2026 01:20</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 11-12-2026 01:50</div>
     
     <header>
       <div class="logo-container">
@@ -1318,8 +1318,29 @@
       </div>
 
       <div class="header-actions">
-        <button class="icon-btn" onclick="openStatsModal()" title="Statistiques">⚙️ Outils</button>
-        <button class="icon-btn" onclick="openMoodModal()" title="DJ Gemini (Humeur)">🧞‍♂️ Gemini</button>
+        <button class="icon-btn" onclick="openStatsModal()" title="Outils & Statistiques">⚙️ Outils</button>
+        <button class="icon-btn" onclick="openMoodModal()" title="DJ Gemini (Humeur)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="vertical-align: -2px; margin-right: 4px;" aria-hidden="true">
+            <defs>
+              <radialGradient id="geminiBtnTop" cx="50%" cy="0%" r="75%">
+                <stop offset="0%" stop-color="#EA4335"/>
+                <stop offset="100%" stop-color="#EA4335" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="geminiBtnLeft" cx="0%" cy="50%" r="75%">
+                <stop offset="0%" stop-color="#FBBC04"/>
+                <stop offset="100%" stop-color="#FBBC04" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="geminiBtnBottom" cx="50%" cy="100%" r="75%">
+                <stop offset="0%" stop-color="#34A853"/>
+                <stop offset="100%" stop-color="#34A853" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="#4285F4"/>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiBtnTop)"/>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiBtnLeft)"/>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiBtnBottom)"/>
+          </svg>Gemini
+        </button>
         <button class="icon-btn" onclick="getRandomAlbum()" title="Album au hasard">🎲 Hasard</button>
         <button id="headerAddBtn" class="icon-btn btn-add" onclick="openAddModal()">➕ Ajouter</button>
       </div>
@@ -1378,7 +1399,7 @@
 3. MODALE : CONNEXION (SUPABASE AUTH)
        ======================================================================= -->
   <div class="modal-overlay" id="loginModal" style="align-items: center;">
-    <div class="login-box">
+    <form class="login-box" onsubmit="event.preventDefault(); loginUser();">
       <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 6px; text-align: center;">🔐 Phonothèque</h2>
       <p style="font-size: 13px; color: var(--text-sub); margin-bottom: 20px; text-align: center;">Connexion sécurisée (Supabase)</p>
       <div class="form-group">
@@ -1390,8 +1411,8 @@
         <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
       </div>
       <div id="loginError" style="color: var(--danger); font-size: 12px; margin-bottom: 12px; text-align: center; display: none;"></div>
-      <button type="button" class="btn-submit" onclick="loginUser()">Se connecter</button>
-    </div>
+      <button type="submit" class="btn-submit">Se connecter</button>
+    </form>
   </div>
 
   <!-- =======================================================================
@@ -1400,7 +1421,28 @@
   <div class="modal-overlay" id="moodModal" style="z-index: 2500; align-items: center;">
     <div class="modal-content" style="height: auto; max-height: 85vh; border-radius: 20px; width: 90%; max-width: 450px;">
       <div class="modal-header" style="border-radius: 20px 20px 0 0;">
-        <span class="modal-title">🧞‍♂️ Le Choix du DJ (Gemini)</span>
+        <span class="modal-title" style="display: inline-flex; align-items: center; gap: 6px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <defs>
+              <radialGradient id="geminiTitleTop" cx="50%" cy="0%" r="75%">
+                <stop offset="0%" stop-color="#EA4335"/>
+                <stop offset="100%" stop-color="#EA4335" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="geminiTitleLeft" cx="0%" cy="50%" r="75%">
+                <stop offset="0%" stop-color="#FBBC04"/>
+                <stop offset="100%" stop-color="#FBBC04" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="geminiTitleBottom" cx="50%" cy="100%" r="75%">
+                <stop offset="0%" stop-color="#34A853"/>
+                <stop offset="100%" stop-color="#34A853" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="#4285F4"/>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiTitleTop)"/>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiTitleLeft)"/>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiTitleBottom)"/>
+          </svg>Le Choix du DJ (Gemini)
+        </span>
         <button class="modal-close" onclick="closeModal('moodModal', event)">Fermer</button>
       </div>
       <div class="modal-body" style="padding:15px; overflow-y:auto;">
