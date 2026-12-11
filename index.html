@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 11-12-2026 02:00</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 11-12-2026 02:30</div>
     
     <header>
       <div class="logo-container">
@@ -1317,30 +1317,34 @@
         <div id="syncSpinner" class="spinner" style="display:none;" title="Synchronisation..."></div>
       </div>
 
-      <div class="header-actions">
-                <button class="icon-btn" onclick="openMoodModal()" title="DJ Gemini (Humeur)">
+            <div class="header-actions">
+        <button class="icon-btn" onclick="openStatsModal()" title="Outils & Statistiques">⚙️ Outils</button>
+        <button class="icon-btn" onclick="openMoodModal()" title="DJ Gemini (Humeur)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align: -3.5px; margin-right: 5px;" aria-hidden="true">
             <defs>
-              <radialGradient id="geminiBtnTop" cx="50%" cy="0%" r="85%">
+              <linearGradient id="geminiBtnBase" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FF4E42"/>
+                <stop offset="32%" stop-color="#FFD21E"/>
+                <stop offset="68%" stop-color="#3399FF"/>
+                <stop offset="100%" stop-color="#1E88E5"/>
+              </linearGradient>
+              <radialGradient id="geminiBtnRed" cx="50%" cy="8%" r="48%">
                 <stop offset="0%" stop-color="#FF4438"/>
-                <stop offset="55%" stop-color="#FF4438" stop-opacity="0.85"/>
                 <stop offset="100%" stop-color="#FF4438" stop-opacity="0"/>
               </radialGradient>
-              <radialGradient id="geminiBtnLeft" cx="0%" cy="50%" r="85%">
+              <radialGradient id="geminiBtnYellow" cx="8%" cy="50%" r="48%">
                 <stop offset="0%" stop-color="#FFD014"/>
-                <stop offset="55%" stop-color="#FFD014" stop-opacity="0.85"/>
                 <stop offset="100%" stop-color="#FFD014" stop-opacity="0"/>
               </radialGradient>
-              <radialGradient id="geminiBtnBottom" cx="50%" cy="100%" r="85%">
+              <radialGradient id="geminiBtnGreen" cx="50%" cy="92%" r="48%">
                 <stop offset="0%" stop-color="#2EE86C"/>
-                <stop offset="55%" stop-color="#2EE86C" stop-opacity="0.85"/>
                 <stop offset="100%" stop-color="#2EE86C" stop-opacity="0"/>
               </radialGradient>
             </defs>
-            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="#3399FF"/>
-            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiBtnTop)"/>
-            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiBtnLeft)"/>
-            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiBtnBottom)"/>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiBtnBase)"/>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiBtnRed)"/>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiBtnYellow)"/>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiBtnGreen)"/>
           </svg>Gemini
         </button>
         <button class="icon-btn" onclick="getRandomAlbum()" title="Album au hasard">🎲 Hasard</button>
@@ -1426,28 +1430,32 @@
         <span class="modal-title" style="display: inline-flex; align-items: center; gap: 7px;">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <defs>
-              <radialGradient id="geminiTitleTop" cx="50%" cy="0%" r="85%">
+              <linearGradient id="geminiTitleBase" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FF4E42"/>
+                <stop offset="32%" stop-color="#FFD21E"/>
+                <stop offset="68%" stop-color="#3399FF"/>
+                <stop offset="100%" stop-color="#1E88E5"/>
+              </linearGradient>
+              <radialGradient id="geminiTitleRed" cx="50%" cy="8%" r="48%">
                 <stop offset="0%" stop-color="#FF4438"/>
-                <stop offset="55%" stop-color="#FF4438" stop-opacity="0.85"/>
                 <stop offset="100%" stop-color="#FF4438" stop-opacity="0"/>
               </radialGradient>
-              <radialGradient id="geminiTitleLeft" cx="0%" cy="50%" r="85%">
+              <radialGradient id="geminiTitleYellow" cx="8%" cy="50%" r="48%">
                 <stop offset="0%" stop-color="#FFD014"/>
-                <stop offset="55%" stop-color="#FFD014" stop-opacity="0.85"/>
                 <stop offset="100%" stop-color="#FFD014" stop-opacity="0"/>
               </radialGradient>
-              <radialGradient id="geminiTitleBottom" cx="50%" cy="100%" r="85%">
+              <radialGradient id="geminiTitleGreen" cx="50%" cy="92%" r="48%">
                 <stop offset="0%" stop-color="#2EE86C"/>
-                <stop offset="55%" stop-color="#2EE86C" stop-opacity="0.85"/>
                 <stop offset="100%" stop-color="#2EE86C" stop-opacity="0"/>
               </radialGradient>
             </defs>
-            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="#3399FF"/>
-            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiTitleTop)"/>
-            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiTitleLeft)"/>
-            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiTitleBottom)"/>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiTitleBase)"/>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiTitleRed)"/>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiTitleYellow)"/>
+            <path d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z" fill="url(#geminiTitleGreen)"/>
           </svg>Le Choix du DJ (Gemini)
         </span>
+
         <button class="modal-close" onclick="closeModal('moodModal', event)">Fermer</button>
       </div>
       <div class="modal-body" style="padding:15px; overflow-y:auto;">
