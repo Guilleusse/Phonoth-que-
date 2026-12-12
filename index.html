@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 12-12-2026 03:00</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 12-12-2026 03:15</div>
     
     <header>
       <div class="logo-container">
@@ -1564,21 +1564,25 @@
         <div style="display:flex; flex-direction:column; gap: 8px; margin-top: 10px;">
           <a id="discogsLink" class="btn-secondary" style="display:none;" target="_blank" rel="noopener noreferrer">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="vertical-align: -5px; margin-right: 6px;" aria-hidden="true">
-              <!-- Fin cercle extérieur blanc -->
-              <circle cx="12" cy="12" r="10.8" fill="#0A0A0C" stroke="#FFFFFF" stroke-width="1.2" />
-              <mask id="discogsDetailMask">
-                <rect width="24" height="24" fill="white" />
-                <!-- Fente diagonale blanche -->
-                <path d="M16.2 0.8 L18.4 2.0 L7.8 23.2 L5.6 22.0 Z" fill="black" />
-              </mask>
-              <g mask="url(#discogsDetailMask)">
-                <!-- Sillons discrets gris foncé -->
+              <defs>
+                <clipPath id="discogsCircleClip">
+                  <circle cx="12" cy="12" r="10.8" />
+                </clipPath>
+              </defs>
+              <g clip-path="url(#discogsCircleClip)">
+                <!-- Fond vinyle noir -->
+                <circle cx="12" cy="12" r="10.8" fill="#0A0A0C" />
+                <!-- Sillons discrets -->
                 <circle cx="12" cy="12" r="8.2" stroke="#3A3A3E" stroke-width="0.7" fill="none" />
                 <circle cx="12" cy="12" r="6.2" stroke="#3A3A3E" stroke-width="0.7" fill="none" />
                 <!-- Macaron central blanc avec trou noir -->
                 <circle cx="12" cy="12" r="3.4" fill="#FFFFFF" />
                 <circle cx="12" cy="12" r="1.2" fill="#0A0A0C" />
+                <!-- Barre oblique blanche bien visible de part en part -->
+                <line x1="17.8" y1="1.2" x2="6.2" y2="22.8" stroke="#FFFFFF" stroke-width="2.1" />
               </g>
+              <!-- Fin cercle extérieur blanc -->
+              <circle cx="12" cy="12" r="10.8" stroke="#FFFFFF" stroke-width="1.2" fill="none" />
             </svg>Voir sur Discogs
           </a>
           <a id="fnacLink" class="btn-secondary" style="display:none;" target="_blank" rel="noopener noreferrer">
