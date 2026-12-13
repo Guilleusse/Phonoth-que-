@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 12-12-2026 03:15</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 13-12-2026 02:45</div>
     
     <header>
       <div class="logo-container">
@@ -3614,6 +3614,8 @@
       unlockBodyScroll();
     }
 
+    const DISCOGS_TOKEN = "fOpDVnfmMrEGrhsxwNKmpMWowHnFoXEELIiQCFGj";
+
     async function fetchDiscogsByInput() {
       const input = document.getElementById("formDiscogsId");
       cleanDiscogsInput(input);
@@ -3625,7 +3627,14 @@
       } else {
         try {
           showSpinner();
-          const res = await fetch(`https://api.discogs.com/database/search?${/^\d+$/.test(val) ? `q=${encodeURIComponent(val)}` : `catno=${encodeURIComponent(val)}`}&type=release`);
+          const queryParam = /^\d+$/.test(val) ? `q=${encodeURIComponent(val)}` : `catno=${encodeURIComponent(val)}`;
+          const res = await fetch(`https://api.discogs.com/database/search?${queryParam}&type=release&token=${encodeURIComponent(DISCOGS_TOKEN)}`);
+          
+          if (!res.ok) {
+            hideSpinner();
+            return alert(`Erreur Discogs (${res.status}) : vérifiez votre token.`);
+          }
+
           const data = await res.json();
           hideSpinner();
 
@@ -3727,10 +3736,10 @@
 
       try {
         showSpinner();
-        const res = await fetch(`https://api.discogs.com/releases/${id}`);
+        const res = await fetch(`https://api.discogs.com/releases/${id}?token=${encodeURIComponent(DISCOGS_TOKEN)}`);
         hideSpinner();
 
-        if (!res.ok) throw new Error("Fiche introuvable.");
+        if (!res.ok) throw new Error(`Fiche introuvable (${res.status}).`);
 
         const data = await res.json();
         if (data.title) document.getElementById("formTitle").value = data.title;
