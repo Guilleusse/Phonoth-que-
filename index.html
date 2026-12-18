@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 18-12-2026 01:40</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 18-12-2026 02:30</div>
     
     <header>
       <div class="logo-container">
@@ -3491,8 +3491,18 @@
       };
 
       pendingCoverUrl = "";
+      const wasWantlist = selectedAlbumIndex >= 0 && collection[selectedAlbumIndex].isWantlist;
+
       if (selectedAlbumIndex >= 0) collection[selectedAlbumIndex] = aData;
       else collection.unshift(aData);
+
+      // Si l'album vient de quitter la Liste de souhaits, on repasse automatiquement sur "all"
+      if (wasWantlist && !aData.isWantlist && typeof currentFilter !== 'undefined' && currentFilter !== 'all') {
+        currentFilter = 'all';
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        const allBtn = document.querySelector('.filter-btn[data-filter="all"], .filter-btn');
+        if (allBtn) allBtn.classList.add('active');
+      }
       
       renderCollection(); 
       syncAlbumToSupabase(aData); 
