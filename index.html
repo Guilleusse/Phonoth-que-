@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 13-12-2026 02:45</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 18-12-2026 01:40</div>
     
     <header>
       <div class="logo-container">
@@ -2501,10 +2501,11 @@
         <div class="details-row"><span class="details-label">Tirages au hasard effectués :</span><span class="details-val">${drawnCount} / ${ownedTotal}</span></div>
         <div class="details-row" style="border-bottom: none;"><span class="details-label">Nb de vignettes dans Supabase :</span><span class="details-val">${collection.length}</span></div> 
         <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px; text-align: center;">
-          <button class="btn-secondary" style="width: 100%; justify-content: center; background: var(--bg-color);" onclick="resetRandomHistory()">🎲 RAZ du tirage au hasard (${drawnCount} / ${ownedTotal})</button>
           <button class="btn-secondary" style="width: 100%; justify-content: center; background: var(--bg-color);" onclick="toggleTheme()">🌓 Activer / Désactiver le mode Clair</button>
+          <button class="btn-secondary" style="width: 100%; justify-content: center; background: var(--bg-color);" onclick="resetRandomHistory()">🎲 RAZ du tirage au hasard (${drawnCount} / ${ownedTotal})</button>
           <button class="btn-secondary btn-danger-soft" style="width: 100%; justify-content: center; border-color: rgba(239, 68, 68, 0.4); color: var(--danger);" onclick="clearCollection()">🗑️ Vider toute la phonothèque</button>
         </div>
+
       `;
       
       document.getElementById("statsModal").classList.add("active");
