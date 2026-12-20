@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 19-12-2026 01:20</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 20-12-2026 02:30</div>
     
     <header>
       <div class="logo-container">
@@ -2096,7 +2096,17 @@
 
       let lastPicked = JSON.parse(localStorage.getItem('phonotheque_last_picked') || '[]');
       djCatalogueCache = ownedAlbums
-        .map(a => `[ID: ${a.originalIndex}] ${a.artist} - ${a.title} (${a.style || ''})`)
+        .map(a => {
+          const infos = [
+            a.style || '',
+            a.support || '',
+            a.year || '',
+            a.purchaseDate ? `Acheté le ${a.purchaseDate}` : '',
+            a.purchaseLocation ? `Chez ${a.purchaseLocation}` : '',
+            a.label ? `Label ${a.label}` : ''
+          ].filter(Boolean).join(', ');
+          return `[ID: ${a.originalIndex}] ${a.artist} - ${a.title} (${infos})`;
+        })
         .join('\n');
 
       const exclusionText = lastPicked.length > 0
