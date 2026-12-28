@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 28-12-2026 03:45</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 28-12-2026 04:30</div>
     
     <header>
       <div class="logo-container">
@@ -2743,7 +2743,8 @@
       return { badgeClass, badgeText, supp };
     }
 
-    // Retourne tous les exemplaires possédés d'un même album (un seul par support, triés SACD > Vinyle > CD)
+    // Retourne tous les exemplaires possédés d'un même album
+    // (cohérent avec l'accueil : autorise deux vinyles s'ils ont une édition/pastille différente)
     function getAlbumEditions(album) {
       if (!album || album.isWantlist) return [album];
       const key = getAlbumGroupKey(album);
@@ -2752,15 +2753,16 @@
         .filter(a => a && !a.isWantlist && getAlbumGroupKey(a) === key)
         .sort((a, b) => (order[a.support] || 9) - (order[b.support] || 9));
 
-      // Sécurité : si deux albums partagent le même support, on n'affiche dans les onglets
-      // que le groupe qui contient réellement l'album ouvert
-      const sameSupportCount = candidates.filter(a => a.support === album.support).length;
-      if (sameSupportCount > 1) return [album];
+      // Sécurité : si deux albums ont exactement la même pastille complète (ex: deux "2 DISQUES CD"),
+      // on ne les mélange pas dans les onglets
+      const myBadge = getSupportBadgeInfo(album).badgeText;
+      const sameBadgeCount = candidates.filter(a => getSupportBadgeInfo(a).badgeText === myBadge).length;
+      if (sameBadgeCount > 1) return [album];
       return candidates;
     }
 
     // Regroupe une liste filtrée d'albums en cartes uniques (avec editions[])
-    // Ne fusionne jamais deux albums qui ont déjà le même support (ex: deux CD différents)
+    // Ne fusionne jamais deux albums qui ont exactement la même pastille (ex: deux "2 DISQUES CD" différents)
     function groupAlbumsForDisplay(list) {
       const result = [];
       const map = new Map();
@@ -2771,12 +2773,14 @@
           return;
         }
         const key = getAlbumGroupKey(album);
+        const myBadge = getSupportBadgeInfo(album).badgeText;
         const existingGroup = map.get(key);
-        const sameSupportAlreadyInGroup = existingGroup && existingGroup.editions.some(e => e.support === album.support);
+        const sameBadgeAlreadyInGroup = existingGroup && existingGroup.editions.some(
+          e => getSupportBadgeInfo(e).badgeText === myBadge
+        );
 
-        if (!existingGroup || sameSupportAlreadyInGroup) {
+        if (!existingGroup || sameBadgeAlreadyInGroup) {
           const entry = { primary: album, editions: [album] };
-          // On garde la référence du premier groupe seulement s'il n'y en avait pas encore
           if (!existingGroup) map.set(key, entry);
           result.push(entry);
         } else {
