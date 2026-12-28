@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 20-12-2026 02:30</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 28-12-2026 03:00</div>
     
     <header>
       <div class="logo-container">
@@ -2657,145 +2657,31 @@
       });
     }
     
+        // =========================================================================
+    // 12. RENDU, REGROUPEMENT VISUEL MULTI-SUPPORTS & FILTRAGE
     // =========================================================================
-    // 12. RENDU & FILTRAGE DE LA COLLECTION
-    // =========================================================================
-    function renderCollection() {
-      updateFilterCounts();
-      updateViewToggleButton();
-      
-      const container = document.getElementById("collectionContainer");
-      if (!container) return;
 
-      if (currentViewMode === 'list') {
-        container.classList.add("list-view-active");
-      } else {
-        container.classList.remove("list-view-active");
-      }
-
-      const search = (document.getElementById("searchInput")?.value || "").toLowerCase().trim();
-      container.innerHTML = "";
-
-      let filtered = collection.filter(album => {
-        if (!album) return false;
-
-        const isBach = (album.title && (album.title.includes('Kantaten') || album.title.includes('Kantatenwerk'))) || (album.volumes && album.volumes.length === 45);
-
-        if (!search && !activeExactFilter) {
-          if (currentFilter === 'Wantlist') return album.isWantlist;
-          if (album.isWantlist) return false;
-          if (currentFilter === 'Coffret' && !isCoffretAlbum(album)) return false;
-          if (currentFilter === 'Audiophile' && !album.isAudiophile) return false;
-          if (currentFilter !== 'all' && currentFilter !== 'Coffret' && currentFilter !== 'Audiophile' && album.support !== currentFilter) return false;
-        }
-
-        if (activeExactFilter) {
-          return (album[activeExactFilter.field] || '').toString().trim().toLowerCase() === activeExactFilter.value.trim().toLowerCase();
-        }
-
-        if (search) {
-          const isMulti = search.includes('double') || search.includes('triple') || search.includes('quadruple') || search.includes('disque') || search.includes('multi');
-          let matchMulti = isMulti && (
-            ((search.includes('2') || search.includes('double')) && album.isDoubleAlbum) || 
-            ((search.includes('3') || search.includes('triple')) && album.isTripleAlbum) || 
-            ((search.includes('4') || search.includes('quadruple')) && album.isQuadrupleAlbum) || 
-            (search.includes('disque') && (album.isDoubleAlbum || album.isTripleAlbum || album.isQuadrupleAlbum || album.isBoxSet || isBach))
-          );
-
-          return matchText(album.title, search) ||
-                 matchText(album.artist, search) ||
-                 matchText(album.label, search) ||
-                 matchText(album.catalogNumber, search) ||
-                 matchText(album.conductor, search) ||
-                 matchText(album.country, search) ||
-                 matchText(album.style, search) ||
-                 matchText(album.notes, search) ||
-                 matchMulti ||
-                 (album.volumes && album.volumes.some(v => matchText(typeof v === 'object' ? v.title : v, search) || (v.tracks && v.tracks.some(t => matchText(t.title, search))))) ||
-                 (album.tracks && album.tracks.some(t => matchText(t.title, search))) ||
-                 (album.isAudiophile && matchText('audiophile', search)) ||
-                 (album.is45RPM && (search.includes('45') || search.includes('rpm')));
-        }
-
-        return true;
-      });
-
-      const sortVal = document.getElementById("sortSelect")?.value || 'artist-az';
-      filtered.sort((a, b) => {
-        if (sortVal === 'artist-za') return (b.artist||'').localeCompare(a.artist||'', 'fr', {sensitivity: 'base'}) || (a.title||'').localeCompare(b.title||'', 'fr', {numeric: true});
-        if (sortVal === 'title-az') return (a.title||'').localeCompare(b.title||'', 'fr', {numeric: true});
-        if (sortVal === 'purchase-desc') return parsePurchaseTimestamp(b.purchaseDate) - parsePurchaseTimestamp(a.purchaseDate);
-        if (sortVal === 'year-desc') return (parseInt(b.year)||0) - (parseInt(a.year)||0);
-        if (sortVal === 'year-asc') return (parseInt(a.year)||0) - (parseInt(b.year)||0);
-        return (a.artist||'').localeCompare(b.artist||'', 'fr', {sensitivity: 'base'}) || (a.title||'').localeCompare(b.title||'', 'fr', {numeric: true});
-      });
-
-      if (sortVal === 'artist-az' || sortVal === 'artist-za') {
-        let groups = {};
-        filtered.forEach(a => {
-          const art = a.artist || 'Artiste inconnu';
-          if (!groups[art]) groups[art] = [];
-          groups[art].push(a);
-        });
-
-        const sortKeyFor = art => {
-          const al = groups[art];
-          const sn = al.find(a => a.sortName?.trim());
-          if (sn) return sn.sortName.trim();
-          if (al.some(a => (a.style||'').toLowerCase().includes('classical'))) return art.trim().split(/\s+/).pop() || art;
-          return art.replace(/^(the)\s+/i, '');
-        };
-
-        const sortedArtists = Object.keys(groups).sort((a, b) => 
-          sortVal === 'artist-za' 
-            ? sortKeyFor(b).localeCompare(sortKeyFor(a), 'fr', {sensitivity:'base'}) 
-            : sortKeyFor(a).localeCompare(sortKeyFor(b), 'fr', {sensitivity:'base'})
-        );
-
-        renderAZIndex(sortedArtists, sortKeyFor);
-        sortedArtists.forEach(art => {
-          const section = document.createElement("section");
-          section.className = "artist-section";
-
-          const grpHdr = document.createElement("div");
-          grpHdr.className = "artist-group-header";
-          grpHdr.id = 'artist-' + art.replace(/[^a-zA-Z0-9]/g, '');
-          grpHdr.title = "Filtrer uniquement cet artiste";
-          grpHdr.setAttribute('data-artist', art);
-          grpHdr.onclick = (e) => onArtistClick(grpHdr, e);
-          grpHdr.innerHTML = `${art} <span class="artist-count">(${groups[art].length})</span>`;
-          section.appendChild(grpHdr);
-
-          groups[art].forEach(a => currentViewMode === "list" ? renderAlbumRow(a, section) : renderAlbumCard(a, section));
-          container.appendChild(section);
-        });
-      } else {
-        if (document.getElementById("azIndex")) document.getElementById("azIndex").innerHTML = "";
-        filtered.forEach(a => currentViewMode === "list" ? renderAlbumRow(a, container) : renderAlbumCard(a, container));
-      }
-
-      if (isBodyLocked) {
-        document.body.style.top = `-${savedScrollPosition}px`;
-      }
+    // Crée une clé commune pour regrouper un même album sur plusieurs supports
+    // (gère aussi les variantes type "Meryem = مريم" ou "... BWV 988")
+    function getAlbumGroupKey(album) {
+      if (!album) return '';
+      const clean = (str) => (str || '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s*=\s*.+$/, '')           // ignore tout ce qui suit " = " (ex: "= مريم")
+        .replace(/\s*bwv\s*\d+[a-z]?/gi, '') // ignore "BWV 988" en fin de titre
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+      return `${clean(album.artist)}::${clean(album.title)}`;
     }
 
-    function renderAlbumCard(album, container) {
-      const realIndex = collection.indexOf(album);
-      const card = document.createElement("div");
-      card.className = "album-card";
-
-      card.onclick = (e) => {
-        if (!e.target.classList.contains('card-action-btn') && !e.target.classList.contains('clickable-tag')) {
-          showDetails(realIndex);
-        }
-      };
-
+    // Calcule la classe CSS et le texte de la pastille d'un album (sans rien casser à tes couleurs)
+    function getSupportBadgeInfo(album) {
       const isBachCantates = (album.title && (album.title.includes('Kantaten') || album.title.includes('Kantatenwerk'))) || (album.volumes && album.volumes.length === 45);
-
-      let isBoxSet = isCoffretAlbum(album);
+      const isBoxSet = isCoffretAlbum(album);
       let badgeClass = 'badge-cd';
       let baseText = album.support || 'CD';
-      let supp = baseText.toUpperCase();
+      const supp = baseText.toUpperCase();
 
       let nbDisques = 0;
       if (isBachCantates) {
@@ -2834,9 +2720,8 @@
           else if (supp === 'CD-R') badgeClass = 'badge-coffret-cdr';
           else badgeClass = 'badge-coffret';
         }
-        
         const details = nbDisques > 0 ? `${nbDisques} DISQUES ` : '';
-        badgeText = album.isAudiophile 
+        badgeText = album.isAudiophile
           ? `COFFRET • ${details}${suppDisplay} ${audiophileDisplay}`.trim()
           : `COFFRET • ${details}${suppDisplay}`.trim();
       } else if (album.isAudiophile) {
@@ -2854,6 +2739,197 @@
         badgeClass = 'badge-sacd';
       }
 
+      return { badgeClass, badgeText, supp };
+    }
+
+    // Retourne tous les exemplaires possédés d'un même album (triés SACD > Vinyle > CD)
+    function getAlbumEditions(album) {
+      if (!album || album.isWantlist) return [album];
+      const key = getAlbumGroupKey(album);
+      const order = { 'SACD': 1, 'Vinyle': 2, 'CD': 3, 'CD-R': 4 };
+      return collection
+        .filter(a => a && !a.isWantlist && getAlbumGroupKey(a) === key)
+        .sort((a, b) => (order[a.support] || 9) - (order[b.support] || 9));
+    }
+
+    // Regroupe une liste filtrée d'albums en cartes uniques (avec editions[])
+    function groupAlbumsForDisplay(list) {
+      const result = [];
+      const map = new Map();
+      list.forEach(album => {
+        // On ne fusionne pas la liste de souhaits
+        if (album.isWantlist) {
+          result.push({ primary: album, editions: [album] });
+          return;
+        }
+        const key = getAlbumGroupKey(album);
+        if (!map.has(key)) {
+          const entry = { primary: album, editions: [album] };
+          map.set(key, entry);
+          result.push(entry);
+        } else {
+          map.get(key).editions.push(album);
+        }
+      });
+      // Tri des supports à l'intérieur de chaque groupe
+      const order = { 'SACD': 1, 'Vinyle': 2, 'CD': 3, 'CD-R': 4 };
+      result.forEach(g => {
+        if (g.editions.length > 1) {
+          g.editions.sort((a, b) => (order[a.support] || 9) - (order[b.support] || 9));
+          g.primary = g.editions[0];
+        }
+      });
+      return result;
+    }
+
+    function renderCollection() {
+      updateFilterCounts();
+      updateViewToggleButton();
+
+      const container = document.getElementById("collectionContainer");
+      if (!container) return;
+
+      if (currentViewMode === 'list') {
+        container.classList.add("list-view-active");
+      } else {
+        container.classList.remove("list-view-active");
+      }
+
+      const search = (document.getElementById("searchInput")?.value || "").toLowerCase().trim();
+      container.innerHTML = "";
+
+      let filtered = collection.filter(album => {
+        if (!album) return false;
+
+        const isBach = (album.title && (album.title.includes('Kantaten') || album.title.includes('Kantatenwerk'))) || (album.volumes && album.volumes.length === 45);
+
+        if (!search && !activeExactFilter) {
+          if (currentFilter === 'Wantlist') return album.isWantlist;
+          if (album.isWantlist) return false;
+          if (currentFilter === 'Coffret' && !isCoffretAlbum(album)) return false;
+          if (currentFilter === 'Audiophile' && !album.isAudiophile) return false;
+          if (currentFilter !== 'all' && currentFilter !== 'Coffret' && currentFilter !== 'Audiophile' && album.support !== currentFilter) return false;
+        }
+
+        if (activeExactFilter) {
+          return (album[activeExactFilter.field] || '').toString().trim().toLowerCase() === activeExactFilter.value.trim().toLowerCase();
+        }
+
+        if (search) {
+          const isMulti = search.includes('double') || search.includes('triple') || search.includes('quadruple') || search.includes('disque') || search.includes('multi');
+          let matchMulti = isMulti && (
+            ((search.includes('2') || search.includes('double')) && album.isDoubleAlbum) ||
+            ((search.includes('3') || search.includes('triple')) && album.isTripleAlbum) ||
+            ((search.includes('4') || search.includes('quadruple')) && album.isQuadrupleAlbum) ||
+            (search.includes('disque') && (album.isDoubleAlbum || album.isTripleAlbum || album.isQuadrupleAlbum || album.isBoxSet || isBach))
+          );
+
+          return matchText(album.title, search) ||
+                 matchText(album.artist, search) ||
+                 matchText(album.label, search) ||
+                 matchText(album.catalogNumber, search) ||
+                 matchText(album.conductor, search) ||
+                 matchText(album.country, search) ||
+                 matchText(album.style, search) ||
+                 matchText(album.notes, search) ||
+                 matchMulti ||
+                 (album.volumes && album.volumes.some(v => matchText(typeof v === 'object' ? v.title : v, search) || (v.tracks && v.tracks.some(t => matchText(t.title, search))))) ||
+                 (album.tracks && album.tracks.some(t => matchText(t.title, search))) ||
+                 (album.isAudiophile && matchText('audiophile', search)) ||
+                 (album.is45RPM && (search.includes('45') || search.includes('rpm')));
+        }
+
+        return true;
+      });
+
+      const sortVal = document.getElementById("sortSelect")?.value || 'artist-az';
+      filtered.sort((a, b) => {
+        if (sortVal === 'artist-za') return (b.artist||'').localeCompare(a.artist||'', 'fr', {sensitivity: 'base'}) || (a.title||'').localeCompare(b.title||'', 'fr', {numeric: true});
+        if (sortVal === 'title-az') return (a.title||'').localeCompare(b.title||'', 'fr', {numeric: true});
+        if (sortVal === 'purchase-desc') return parsePurchaseTimestamp(b.purchaseDate) - parsePurchaseTimestamp(a.purchaseDate);
+        if (sortVal === 'year-desc') return (parseInt(b.year)||0) - (parseInt(a.year)||0);
+        if (sortVal === 'year-asc') return (parseInt(a.year)||0) - (parseInt(b.year)||0);
+        return (a.artist||'').localeCompare(b.artist||'', 'fr', {sensitivity: 'base'}) || (a.title||'').localeCompare(b.title||'', 'fr', {numeric: true});
+      });
+
+      // On regroupe les supports identiques uniquement pour l'affichage
+      const groupedFiltered = groupAlbumsForDisplay(filtered);
+
+      if (sortVal === 'artist-az' || sortVal === 'artist-za') {
+        let groups = {};
+        groupedFiltered.forEach(entry => {
+          const art = entry.primary.artist || 'Artiste inconnu';
+          if (!groups[art]) groups[art] = [];
+          groups[art].push(entry);
+        });
+
+        const sortKeyFor = art => {
+          const al = groups[art].map(e => e.primary);
+          const sn = al.find(a => a.sortName?.trim());
+          if (sn) return sn.sortName.trim();
+          if (al.some(a => (a.style||'').toLowerCase().includes('classical'))) return art.trim().split(/\s+/).pop() || art;
+          return art.replace(/^(the)\s+/i, '');
+        };
+
+        const sortedArtists = Object.keys(groups).sort((a, b) =>
+          sortVal === 'artist-za'
+            ? sortKeyFor(b).localeCompare(sortKeyFor(a), 'fr', {sensitivity:'base'})
+            : sortKeyFor(a).localeCompare(sortKeyFor(b), 'fr', {sensitivity:'base'})
+        );
+
+        renderAZIndex(sortedArtists, sortKeyFor);
+        sortedArtists.forEach(art => {
+          const section = document.createElement("section");
+          section.className = "artist-section";
+
+          const grpHdr = document.createElement("div");
+          grpHdr.className = "artist-group-header";
+          grpHdr.id = 'artist-' + art.replace(/[^a-zA-Z0-9]/g, '');
+          grpHdr.title = "Filtrer uniquement cet artiste";
+          grpHdr.setAttribute('data-artist', art);
+          grpHdr.onclick = (e) => onArtistClick(grpHdr, e);
+          // Compte les cartes uniques affichées pour cet artiste
+          grpHdr.innerHTML = `${art} <span class="artist-count">(${groups[art].length})</span>`;
+          section.appendChild(grpHdr);
+
+          groups[art].forEach(entry =>
+            currentViewMode === "list"
+              ? renderAlbumRow(entry.primary, section, entry.editions)
+              : renderAlbumCard(entry.primary, section, entry.editions)
+          );
+          container.appendChild(section);
+        });
+      } else {
+        if (document.getElementById("azIndex")) document.getElementById("azIndex").innerHTML = "";
+        groupedFiltered.forEach(entry =>
+          currentViewMode === "list"
+            ? renderAlbumRow(entry.primary, container, entry.editions)
+            : renderAlbumCard(entry.primary, container, entry.editions)
+        );
+      }
+
+      if (isBodyLocked) {
+        document.body.style.top = `-${savedScrollPosition}px`;
+      }
+    }
+
+    // Carte vignette : affiche une ou plusieurs pastilles colorées côte à côte
+    function renderAlbumCard(album, container, editions = [album]) {
+      const realIndex = collection.indexOf(album);
+      const card = document.createElement("div");
+      card.className = "album-card";
+
+      card.onclick = (e) => {
+        if (!e.target.classList.contains('card-action-btn') && !e.target.classList.contains('clickable-tag')) {
+          showDetails(realIndex);
+        }
+      };
+
+      const badgesHtml = editions.map(ed => {
+        const info = getSupportBadgeInfo(ed);
+        return `<span class="badge ${info.badgeClass}">${info.badgeText}</span>`;
+      }).join('');
+
       const sortVal = document.getElementById("sortSelect")?.value || 'artist-az';
       const showArtistInCard = (sortVal !== 'artist-az' && sortVal !== 'artist-za');
       const artistHtml = showArtistInCard
@@ -2861,15 +2937,15 @@
         : '';
 
       const metaText = [
-        album.label, 
-        album.year, 
+        album.label,
+        album.year,
         album.country ? `<span class="clickable-tag" data-country="${album.country.replace(/"/g, '&quot;')}" onclick="onCountryClick(this, event)">${album.country}</span>` : null
       ].filter(Boolean).join(' • ');
 
       card.innerHTML = `
         <div class="cover-box">${album.cover ? `<img src="${album.cover}" onerror="this.style.display='none'">` : 'Pochette'}</div>
         <div class="album-info">
-          <span class="badge ${badgeClass}">${badgeText}</span>
+          <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-bottom:2px;">${badgesHtml}</div>
           <div class="album-title">${album.title || 'Sans titre'}</div>
           ${artistHtml}
           <div class="album-sub">${metaText}</div>
@@ -2879,7 +2955,8 @@
       container.appendChild(card);
     }
 
-    function renderAlbumRow(album, container) {
+    // Ligne compacte (vue liste) : affiche également les pastilles côte à côte
+    function renderAlbumRow(album, container, editions = [album]) {
       const realIndex = collection.indexOf(album);
       const row = document.createElement("div");
       row.className = "album-row-compact";
@@ -2888,39 +2965,10 @@
         showDetails(realIndex);
       };
 
-      const isBoxSet = isCoffretAlbum(album);
-      let badgeClass = 'badge-cd';
-      let supp = (album.support || 'CD').toUpperCase();
-
-      if (album.isWantlist) {
-        badgeClass = 'badge-wantlist';
-      } else if (isBoxSet) {
-        if (album.isAudiophile) {
-          if (supp === 'VINYLE' || supp === 'VINYL') badgeClass = 'badge-coffret-audiophile-vinyle';
-          else if (supp === 'CD') badgeClass = 'badge-coffret-audiophile-cd';
-          else if (supp === 'SACD') badgeClass = 'badge-coffret-audiophile-sacd';
-          else if (supp === 'CD-R') badgeClass = 'badge-coffret-audiophile-cdr';
-          else badgeClass = 'badge-coffret-audiophile';
-        } else {
-          if (supp === 'VINYLE' || supp === 'VINYL') badgeClass = 'badge-coffret-vinyle';
-          else if (supp === 'CD') badgeClass = 'badge-coffret-cd';
-          else if (supp === 'SACD') badgeClass = 'badge-coffret-sacd';
-          else if (supp === 'CD-R') badgeClass = 'badge-coffret-cdr';
-          else badgeClass = 'badge-coffret';
-        }
-      } else if (album.isAudiophile) {
-        if (supp === 'VINYLE' || supp === 'VINYL') badgeClass = 'badge-audiophile-vinyle';
-        else if (supp === 'CD') badgeClass = 'badge-audiophile-cd';
-        else if (supp === 'SACD') badgeClass = 'badge-audiophile-sacd';
-        else if (supp === 'CD-R') badgeClass = 'badge-audiophile-cdr';
-        else badgeClass = 'badge-audiophile';
-      } else if (supp === 'VINYLE' || supp === 'VINYL') {
-        badgeClass = 'badge-vinyle';
-      } else if (supp === 'CD-R') {
-        badgeClass = 'badge-cdr';
-      } else if (supp === 'SACD') {
-        badgeClass = 'badge-sacd';
-      }
+      const badgesHtml = editions.map(ed => {
+        const info = getSupportBadgeInfo(ed);
+        return `<span class="badge ${info.badgeClass}" style="font-size: 10px; padding: 2px 5px; flex-shrink: 0;">${info.supp}</span>`;
+      }).join('');
 
       const sortVal = document.getElementById("sortSelect")?.value || 'artist-az';
       const showArtist = (sortVal !== 'artist-az' && sortVal !== 'artist-za');
@@ -2928,7 +2976,7 @@
       row.innerHTML = `
         <img class="row-cover" src="${album.cover || ''}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2236%22 height=%2236%22 viewBox=%220 0 36 36%22><rect width=%2236%22 height=%2236%22 fill=%22%232a2a2a%22/></svg>'">
         <div class="row-main">
-          <span class="badge ${badgeClass}" style="font-size: 10px; padding: 2px 5px; flex-shrink: 0;">${supp}</span>
+          <div style="display:inline-flex; gap:4px; align-items:center; flex-shrink:0;">${badgesHtml}</div>
           <span class="row-title">${album.title || 'Sans titre'}</span>
           ${showArtist && album.artist ? `<span class="row-sub-artist">• ${album.artist}</span>` : ''}
         </div>
@@ -2936,7 +2984,7 @@
 
       container.appendChild(row);
     }
-    
+
     function getDocumentTop(el) {
       let top = 0;
       let curr = el;
@@ -3178,6 +3226,7 @@
       `;
     }
 
+        // Affiche la fiche détails d'un album (+ barre d'onglets si plusieurs supports existent)
     function showDetails(index) {
       lockBodyScroll();
       selectedAlbumIndex = index;
@@ -3185,8 +3234,33 @@
       if (!album) return;
       const isBox = isCoffretAlbum(album);
 
-      document.getElementById("modalDetailTitle").textContent = album.isWantlist 
-        ? "💡 Élément recherché (Wantlist)" 
+      // Onglets multi-supports (créés dynamiquement juste sous le titre, sans modifier le HTML)
+      const editions = getAlbumEditions(album);
+      let tabsContainer = document.getElementById("modalDetailSupportTabs");
+      if (!tabsContainer) {
+        tabsContainer = document.createElement("div");
+        tabsContainer.id = "modalDetailSupportTabs";
+        tabsContainer.style.cssText = "display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 10px 0;";
+        const titleEl = document.getElementById("modalDetailAlbumName");
+        if (titleEl && titleEl.parentNode) {
+          titleEl.parentNode.insertBefore(tabsContainer, titleEl.nextSibling);
+        }
+      }
+      if (editions.length > 1) {
+        tabsContainer.style.display = "flex";
+        tabsContainer.innerHTML = editions.map(ed => {
+          const edIndex = collection.indexOf(ed);
+          const isActive = edIndex === index;
+          const info = getSupportBadgeInfo(ed);
+          return `<button type="button" class="badge ${info.badgeClass}" onclick="showDetails(${edIndex})" style="border:2px solid ${isActive ? 'white' : 'transparent'}; opacity:${isActive ? '1' : '0.55'}; cursor:pointer; padding:4px 10px; font-size:11px;">${info.supp}${ed.isAudiophile ? ' ★' : ''}</button>`;
+        }).join('');
+      } else {
+        tabsContainer.style.display = "none";
+        tabsContainer.innerHTML = "";
+      }
+
+      document.getElementById("modalDetailTitle").textContent = album.isWantlist
+        ? "💡 Élément recherché (Wantlist)"
         : (isBox ? "Détails du Coffret" : "Détails de l'album");
 
       document.getElementById("modalDetailArtist").textContent = album.artist || '';
@@ -3936,51 +4010,50 @@
       }
     }
 
+        // Tirage au sort dédoublonné : un même album sur plusieurs supports n'est tiré qu'une seule fois
     function getRandomAlbum() {
-  const owned = collection.filter(album => !album.isWantlist);
-  if (!owned.length) return;
+      const owned = collection.filter(album => !album.isWantlist);
+      if (!owned.length) return;
 
-  // Fabrique un identifiant unique infaillible même si .id n'existe pas
-  const getAlbumKey = (album) =>
-    String(album.id ?? album.discogs_id ?? `${album.artist || ''}|${album.title || ''}|${album.year || ''}`);
+      const STORAGE_KEY = 'phonotheque_drawn_keys_v3';
+      let drawnKeys = [];
 
-  const STORAGE_KEY = 'phonotheque_drawn_keys_v2';
-  let drawnKeys = [];
+      try {
+        drawnKeys = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch (e) {
+        drawnKeys = [];
+      }
 
-  try {
-    drawnKeys = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-  } catch (e) {
-    drawnKeys = [];
-  }
+      // On regroupe les exemplaires par œuvre unique (artiste + titre normalisés)
+      const uniqueGroups = groupAlbumsForDisplay(owned);
+      const drawnSet = new Set(drawnKeys);
+      let remaining = uniqueGroups.filter(g => !drawnSet.has(getAlbumGroupKey(g.primary)));
 
-  const drawnSet = new Set(drawnKeys);
-  let remaining = owned.filter(album => !drawnSet.has(getAlbumKey(album)));
+      // Si toutes les œuvres sont passées, on réinitialise le cycle en évitant de retirer la dernière
+      if (remaining.length === 0) {
+        const lastKey = drawnKeys[drawnKeys.length - 1];
+        drawnKeys = [];
+        remaining = uniqueGroups.length > 1
+          ? uniqueGroups.filter(g => getAlbumGroupKey(g.primary) !== lastKey)
+          : [...uniqueGroups];
+      }
 
-  // Si toute la collection est passée, on réinitialise le cycle
-  if (remaining.length === 0) {
-    const lastKey = drawnKeys[drawnKeys.length - 1];
-    drawnKeys = [];
-    remaining = owned.length > 1
-      ? owned.filter(album => getAlbumKey(album) !== lastKey)
-      : [...owned];
-  }
+      // Mélange de Fisher-Yates
+      for (let i = remaining.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+      }
 
-  // Mélange de Fisher-Yates
-  for (let i = remaining.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
-  }
+      const pickedGroup = remaining[0];
+      const pickedKey = getAlbumGroupKey(pickedGroup.primary);
+      drawnKeys.push(pickedKey);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(drawnKeys));
 
-  const picked = remaining[0];
-  const pickedKey = getAlbumKey(picked);
-  drawnKeys.push(pickedKey);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(drawnKeys));
-
-  const realIndex = collection.findIndex(a => getAlbumKey(a) === pickedKey);
-  if (realIndex !== -1) {
-    showDetails(realIndex);
-  }
-}
+      const realIndex = collection.indexOf(pickedGroup.primary);
+      if (realIndex !== -1) {
+        showDetails(realIndex);
+      }
+    }
 
     function closeModal(id, event) {
       if (event && event.stopPropagation) event.stopPropagation();
