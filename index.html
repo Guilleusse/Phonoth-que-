@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 28-12-2026 03:00</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 28-12-2026 03:45</div>
     
     <header>
       <div class="logo-container">
@@ -2662,7 +2662,7 @@
     // =========================================================================
 
     // Crée une clé commune pour regrouper un même album sur plusieurs supports
-    // (gère aussi les variantes type "Meryem = مريم" ou "... BWV 988")
+    // (tient compte du chef d'orchestre pour ne pas mélanger deux interprétations classiques)
     function getAlbumGroupKey(album) {
       if (!album) return '';
       const clean = (str) => (str || '')
@@ -2672,7 +2672,8 @@
         .replace(/\s*bwv\s*\d+[a-z]?/gi, '') // ignore "BWV 988" en fin de titre
         .replace(/[^a-z0-9]+/g, ' ')
         .trim();
-      return `${clean(album.artist)}::${clean(album.title)}`;
+      const conductorPart = clean(album.conductor);
+      return `${clean(album.artist)}::${clean(album.title)}::${conductorPart}`;
     }
 
     // Calcule la classe CSS et le texte de la pastille d'un album (sans rien casser à tes couleurs)
@@ -2742,17 +2743,24 @@
       return { badgeClass, badgeText, supp };
     }
 
-    // Retourne tous les exemplaires possédés d'un même album (triés SACD > Vinyle > CD)
+    // Retourne tous les exemplaires possédés d'un même album (un seul par support, triés SACD > Vinyle > CD)
     function getAlbumEditions(album) {
       if (!album || album.isWantlist) return [album];
       const key = getAlbumGroupKey(album);
       const order = { 'SACD': 1, 'Vinyle': 2, 'CD': 3, 'CD-R': 4 };
-      return collection
+      const candidates = collection
         .filter(a => a && !a.isWantlist && getAlbumGroupKey(a) === key)
         .sort((a, b) => (order[a.support] || 9) - (order[b.support] || 9));
+
+      // Sécurité : si deux albums partagent le même support, on n'affiche dans les onglets
+      // que le groupe qui contient réellement l'album ouvert
+      const sameSupportCount = candidates.filter(a => a.support === album.support).length;
+      if (sameSupportCount > 1) return [album];
+      return candidates;
     }
 
     // Regroupe une liste filtrée d'albums en cartes uniques (avec editions[])
+    // Ne fusionne jamais deux albums qui ont déjà le même support (ex: deux CD différents)
     function groupAlbumsForDisplay(list) {
       const result = [];
       const map = new Map();
@@ -2763,14 +2771,19 @@
           return;
         }
         const key = getAlbumGroupKey(album);
-        if (!map.has(key)) {
+        const existingGroup = map.get(key);
+        const sameSupportAlreadyInGroup = existingGroup && existingGroup.editions.some(e => e.support === album.support);
+
+        if (!existingGroup || sameSupportAlreadyInGroup) {
           const entry = { primary: album, editions: [album] };
-          map.set(key, entry);
+          // On garde la référence du premier groupe seulement s'il n'y en avait pas encore
+          if (!existingGroup) map.set(key, entry);
           result.push(entry);
         } else {
-          map.get(key).editions.push(album);
+          existingGroup.editions.push(album);
         }
       });
+
       // Tri des supports à l'intérieur de chaque groupe
       const order = { 'SACD': 1, 'Vinyle': 2, 'CD': 3, 'CD-R': 4 };
       result.forEach(g => {
