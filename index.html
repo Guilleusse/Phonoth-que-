@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 29-12-2026 02:00</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 29-12-2026 03:00</div>
     
     <header>
       <div class="logo-container">
@@ -2912,8 +2912,11 @@
           grpHdr.title = "Filtrer uniquement cet artiste";
           grpHdr.setAttribute('data-artist', art);
           grpHdr.onclick = (e) => onArtistClick(grpHdr, e);
-          // Compte les cartes uniques affichées pour cet artiste
-          grpHdr.innerHTML = `${art} <span class="artist-count">(${groups[art].length})</span>`;
+          
+          // Compte le vrai total des éditions/supports possédés pour cet artiste
+          const realCount = groups[art].reduce((sum, entry) => sum + entry.editions.length, 0);
+          grpHdr.innerHTML = `${art} <span class="artist-count">(${realCount})</span>`;
+
           section.appendChild(grpHdr);
 
           groups[art].forEach(entry =>
