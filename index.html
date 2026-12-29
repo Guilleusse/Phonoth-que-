@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 29-12-2026 03:00</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 29-12-2026 03:30</div>
     
     <header>
       <div class="logo-container">
@@ -1496,6 +1496,9 @@
             <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
               <input type="checkbox" class="mood-checkbox" value="Ambiance ensoleillée, légère, rythmée ou acoustique pour s'occuper des plantes." style="width:16px; height:16px; accent-color:var(--accent-blue);">
               <span style="color: white;">☀️ Balcon ensoleillé (gaieté, acoustique)</span>
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; border-top:1px solid #3a3a3c; padding-top:10px; margin-top:2px;">
+              <input type="checkbox" class="mood-checkbox" id="moodRandomCheckbox" value="J’aimerais que tu me choisisses un album vraiment au hasard !" style="width:16px; height:16px; accent-color:var(--accent-blue);">
+              <span style="color: white;">🎲 J’aimerais que tu me choisisses un album vraiment au hasard !</span>
             </label>
           </div>
 
@@ -2073,8 +2076,10 @@
       appendDjMessage("model", html);
     }
 
+        // Lance la recommandation initiale de DJ Gemini (avec vrai tirage au sort si la case Hasard est cochée)
     async function askGeminiForAlbum() {
       const checkboxes = document.querySelectorAll('.mood-checkbox:checked');
+      const isTrueRandom = document.getElementById("moodRandomCheckbox")?.checked || false;
       const selectedMoods = Array.from(checkboxes).map(cb => cb.value).join(' ');
       const freeText = document.getElementById("moodInput").value.trim();
       const moodText = `${selectedMoods} ${freeText}`.trim();
@@ -2095,6 +2100,8 @@
       }
 
       let lastPicked = JSON.parse(localStorage.getItem('phonotheque_last_picked') || '[]');
+
+      // Construit le cache du catalogue envoyé à Gemini
       djCatalogueCache = ownedAlbums
         .map(a => {
           const infos = [
@@ -2113,42 +2120,43 @@
         ? ` (Évite si possible ces IDs déjà recommandés récemment : [${lastPicked.join(', ')}].)`
         : '';
 
+      // Construction du message envoyé à Gemini
+      let promptForGemini = `Mon humeur / ambiance actuelle est : "${moodText}".${exclusionText}`;
+
+      // Si "vraiment au hasard" est coché : vrai tirage aléatoire en JS (évite le biais des IA vers les classiques)
+      if (isTrueRandom) {
+        let pool = ownedAlbums.filter(a => !lastPicked.includes(a.originalIndex));
+        if (pool.length === 0) pool = [...ownedAlbums];
+        const randomAlbum = pool[Math.floor(Math.random() * pool.length)];
+
+        const extraMood = Array.from(checkboxes)
+          .filter(cb => cb.id !== 'moodRandomCheckbox')
+          .map(cb => cb.value)
+          .concat(freeText ? [freeText] : [])
+          .join(' ')
+          .trim();
+
+        promptForGemini =
+          `Je veux un album vraiment au hasard ! Le hasard pur a tiré au sort dans ma collection cet album précis : ` +
+          `[ID: ${randomAlbum.originalIndex}] ${randomAlbum.artist} - ${randomAlbum.title} ` +
+          `(${randomAlbum.support || ''}${randomAlbum.year ? ', ' + randomAlbum.year : ''}${randomAlbum.style ? ', ' + randomAlbum.style : ''}). ` +
+          (extraMood ? `Contexte / envie en plus : "${extraMood}". ` : '') +
+          `Recommande-moi OBLIGATOIREMENT cet album [ID: ${randomAlbum.originalIndex}] avec enthousiasme et une anecdote ou ambiance d'écoute !`;
+      }
+
       document.getElementById("djSetupSection").style.display = "none";
       document.getElementById("djChatSection").style.display = "flex";
       appendDjMessage("user", moodText);
       showSpinner();
 
       try {
-        const reply = await callDjGemini(apiKey, `Mon humeur / ambiance actuelle est : "${moodText}".${exclusionText}`);
+        const reply = await callDjGemini(apiKey, promptForGemini);
         hideSpinner();
         renderDjReply(reply);
       } catch (e) {
         hideSpinner();
         console.error("Erreur Gemini:", e);
         appendDjMessage("model", `⚠️ La connexion avec DJ Gemini a échoué : ${e.message}`);
-      }
-    }
-
-    async function sendDjFollowUp() {
-      const input = document.getElementById("djFollowUpInput");
-      const text = input.value.trim();
-      if (!text) return;
-
-      const apiKey = getGeminiKey();
-      if (!apiKey) return;
-
-      input.value = "";
-      appendDjMessage("user", text);
-      showSpinner();
-
-      try {
-        const reply = await callDjGemini(apiKey, text);
-        hideSpinner();
-        renderDjReply(reply);
-      } catch (e) {
-        hideSpinner();
-        console.error("Erreur Gemini:", e);
-        appendDjMessage("model", `⚠️ Erreur : ${e.message}`);
       }
     }
 
