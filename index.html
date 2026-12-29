@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 28-12-2026 04:30</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 29-12-2026 02:00</div>
     
     <header>
       <div class="logo-container">
@@ -2672,7 +2672,7 @@
         .replace(/\s*bwv\s*\d+[a-z]?/gi, '') // ignore "BWV 988" en fin de titre
         .replace(/[^a-z0-9]+/g, ' ')
         .trim();
-      const conductorPart = clean(album.conductor);
+      const conductorPart = isClassicalAlbum(album) ? clean(album.conductor) : '';
       return `${clean(album.artist)}::${clean(album.title)}::${conductorPart}`;
     }
 
@@ -2745,6 +2745,13 @@
 
     // Retourne tous les exemplaires possédés d'un même album
     // (cohérent avec l'accueil : autorise deux vinyles s'ils ont une édition/pastille différente)
+    // Retourne true si l'album est de la musique classique
+    function isClassicalAlbum(album) {
+      const s = (album?.style || '').toLowerCase();
+      return s.includes('classical') || s.includes('classique');
+    }
+
+    // Retourne tous les exemplaires possédés d'un même album
     function getAlbumEditions(album) {
       if (!album || album.isWantlist) return [album];
       const key = getAlbumGroupKey(album);
@@ -2753,21 +2760,20 @@
         .filter(a => a && !a.isWantlist && getAlbumGroupKey(a) === key)
         .sort((a, b) => (order[a.support] || 9) - (order[b.support] || 9));
 
-      // Sécurité : si deux albums ont exactement la même pastille complète (ex: deux "2 DISQUES CD"),
-      // on ne les mélange pas dans les onglets
-      const myBadge = getSupportBadgeInfo(album).badgeText;
-      const sameBadgeCount = candidates.filter(a => getSupportBadgeInfo(a).badgeText === myBadge).length;
-      if (sameBadgeCount > 1) return [album];
+      // Sécurité UNIQUEMENT pour le classique (ex: deux "Messe en si" en "2 DISQUES CD")
+      if (isClassicalAlbum(album)) {
+        const myBadge = getSupportBadgeInfo(album).badgeText;
+        const sameBadgeCount = candidates.filter(a => getSupportBadgeInfo(a).badgeText === myBadge).length;
+        if (sameBadgeCount > 1) return [album];
+      }
       return candidates;
     }
 
     // Regroupe une liste filtrée d'albums en cartes uniques (avec editions[])
-    // Ne fusionne jamais deux albums qui ont exactement la même pastille (ex: deux "2 DISQUES CD" différents)
     function groupAlbumsForDisplay(list) {
       const result = [];
       const map = new Map();
       list.forEach(album => {
-        // On ne fusionne pas la liste de souhaits
         if (album.isWantlist) {
           result.push({ primary: album, editions: [album] });
           return;
@@ -2775,11 +2781,13 @@
         const key = getAlbumGroupKey(album);
         const myBadge = getSupportBadgeInfo(album).badgeText;
         const existingGroup = map.get(key);
-        const sameBadgeAlreadyInGroup = existingGroup && existingGroup.editions.some(
+
+        // Sécurité UNIQUEMENT pour le classique
+        const blockDuplicateBadge = isClassicalAlbum(album) && existingGroup && existingGroup.editions.some(
           e => getSupportBadgeInfo(e).badgeText === myBadge
         );
 
-        if (!existingGroup || sameBadgeAlreadyInGroup) {
+        if (!existingGroup || blockDuplicateBadge) {
           const entry = { primary: album, editions: [album] };
           if (!existingGroup) map.set(key, entry);
           result.push(entry);
@@ -2788,7 +2796,6 @@
         }
       });
 
-      // Tri des supports à l'intérieur de chaque groupe
       const order = { 'SACD': 1, 'Vinyle': 2, 'CD': 3, 'CD-R': 4 };
       result.forEach(g => {
         if (g.editions.length > 1) {
