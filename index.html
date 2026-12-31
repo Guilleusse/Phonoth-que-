@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 31-12-2026 01:45</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 31-12-2026 02:45</div>
     
     <header>
       <div class="logo-container">
@@ -2875,27 +2875,69 @@
         }
 
         if (search) {
+          const norm = (str) => (str || '')
+            .toString()
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
+
           const isMulti = search.includes('double') || search.includes('triple') || search.includes('quadruple') || search.includes('disque') || search.includes('multi');
-          let matchMulti = isMulti && (
+          const matchMulti = isMulti && (
             ((search.includes('2') || search.includes('double')) && album.isDoubleAlbum) ||
             ((search.includes('3') || search.includes('triple')) && album.isTripleAlbum) ||
             ((search.includes('4') || search.includes('quadruple')) && album.isQuadrupleAlbum) ||
             (search.includes('disque') && (album.isDoubleAlbum || album.isTripleAlbum || album.isQuadrupleAlbum || album.isBoxSet || isBach))
           );
 
-          return matchText(album.title, search) ||
-                 matchText(album.artist, search) ||
-                 matchText(album.label, search) ||
-                 matchText(album.catalogNumber, search) ||
-                 matchText(album.conductor, search) ||
-                 matchText(album.country, search) ||
-                 matchText(album.style, search) ||
-                 matchText(album.notes, search) ||
-                 matchMulti ||
-                 (album.volumes && album.volumes.some(v => matchText(typeof v === 'object' ? v.title : v, search) || (v.tracks && v.tracks.some(t => matchText(t.title, search))))) ||
-                 (album.tracks && album.tracks.some(t => matchText(t.title, search))) ||
-                 (album.isAudiophile && matchText('audiophile', search)) ||
-                 (album.is45RPM && (search.includes('45') || search.includes('rpm')));
+          const parts = [
+            album.title,
+            album.artist,
+            album.sortName,
+            album.label,
+            album.catalogNumber,
+            album.conductor,
+            album.country,
+            album.style,
+            album.year,
+            album.support,
+            album.purchaseLocation,
+            album.purchaseDate,
+            formatDateFR(album.purchaseDate),
+            album.purchasePrice,
+            album.notes,
+            album.discogsId
+          ];
+
+          if (album.isAudiophile) parts.push('audiophile');
+          if (album.support === 'Vinyle') parts.push(album.is45RPM ? '45 rpm 45t tours' : '33 rpm 33t tours');
+          if (isCoffretAlbum(album)) parts.push('coffret box set');
+          if (album.isWantlist) parts.push('wantlist souhaits');
+          if (album.isDoubleAlbum) parts.push('double 2 disques');
+          if (album.isTripleAlbum) parts.push('triple 3 disques');
+          if (album.isQuadrupleAlbum) parts.push('quadruple 4 disques');
+          if (isBach) parts.push('bach kantaten kantatenwerk');
+
+          if (Array.isArray(album.tracks)) {
+            album.tracks.forEach(t => parts.push(t?.title || ''));
+          }
+
+          if (Array.isArray(album.volumes)) {
+            album.volumes.forEach(v => {
+              if (typeof v === 'object' && v !== null) {
+                parts.push(v.title || '');
+                if (Array.isArray(v.tracks)) {
+                  v.tracks.forEach(t => parts.push(t?.title || ''));
+                }
+              } else {
+                parts.push(v || '');
+              }
+            });
+          }
+
+          const haystack = norm(parts.join(' '));
+          const tokens = norm(search).split(/\s+/).filter(Boolean);
+
+          return matchMulti || tokens.every(tok => haystack.includes(tok));
         }
 
         return true;
