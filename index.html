@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 31-12-2026 02:45</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 31-12-2026 03:15</div>
     
     <header>
       <div class="logo-container">
@@ -2881,15 +2881,26 @@
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '');
 
-          const isMulti = search.includes('double') || search.includes('triple') || search.includes('quadruple') || search.includes('disque') || search.includes('multi');
+          const q = norm(search).replace(/\s+/g, ' ').trim();
+          const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const phraseRegex = new RegExp(`(^|[^a-z0-9])${escapeRegExp(q)}([^a-z0-9]|$)`);
+
+          // Cas spéciaux vitesse vinyle (évite les faux positifs avec les IDs ou années contenant "45" / "33")
+          const isSearch45 = /\b45\s*(t|tours?|rpm)\b|\b45t\b/.test(q);
+          const isSearch33 = /\b33\s*(t|tours?|rpm)\b|\b33t\b/.test(q);
+          if (isSearch45) return album.support === 'Vinyle' && !!album.is45RPM;
+          if (isSearch33) return album.support === 'Vinyle' && !album.is45RPM;
+
+          // Cas spéciaux multi-disques
+          const isMulti = q.includes('double') || q.includes('triple') || q.includes('quadruple') || q.includes('disque') || q.includes('multi');
           const matchMulti = isMulti && (
-            ((search.includes('2') || search.includes('double')) && album.isDoubleAlbum) ||
-            ((search.includes('3') || search.includes('triple')) && album.isTripleAlbum) ||
-            ((search.includes('4') || search.includes('quadruple')) && album.isQuadrupleAlbum) ||
-            (search.includes('disque') && (album.isDoubleAlbum || album.isTripleAlbum || album.isQuadrupleAlbum || album.isBoxSet || isBach))
+            ((q.includes('2') || q.includes('double')) && album.isDoubleAlbum) ||
+            ((q.includes('3') || q.includes('triple')) && album.isTripleAlbum) ||
+            ((q.includes('4') || q.includes('quadruple')) && album.isQuadrupleAlbum) ||
+            (q.includes('disque') && (album.isDoubleAlbum || album.isTripleAlbum || album.isQuadrupleAlbum || album.isBoxSet || isBach))
           );
 
-          const parts = [
+          const fields = [
             album.title,
             album.artist,
             album.sortName,
@@ -2908,36 +2919,32 @@
             album.discogsId
           ];
 
-          if (album.isAudiophile) parts.push('audiophile');
-          if (album.support === 'Vinyle') parts.push(album.is45RPM ? '45 rpm 45t tours' : '33 rpm 33t tours');
-          if (isCoffretAlbum(album)) parts.push('coffret box set');
-          if (album.isWantlist) parts.push('wantlist souhaits');
-          if (album.isDoubleAlbum) parts.push('double 2 disques');
-          if (album.isTripleAlbum) parts.push('triple 3 disques');
-          if (album.isQuadrupleAlbum) parts.push('quadruple 4 disques');
-          if (isBach) parts.push('bach kantaten kantatenwerk');
+          if (album.isAudiophile) fields.push('audiophile');
+          if (isCoffretAlbum(album)) fields.push('coffret', 'box set');
+          if (album.isWantlist) fields.push('wantlist', 'souhaits');
+          if (album.isDoubleAlbum) fields.push('double');
+          if (album.isTripleAlbum) fields.push('triple');
+          if (album.isQuadrupleAlbum) fields.push('quadruple');
+          if (isBach) fields.push('bach kantaten kantatenwerk');
 
           if (Array.isArray(album.tracks)) {
-            album.tracks.forEach(t => parts.push(t?.title || ''));
+            album.tracks.forEach(t => fields.push(t?.title || ''));
           }
 
           if (Array.isArray(album.volumes)) {
             album.volumes.forEach(v => {
               if (typeof v === 'object' && v !== null) {
-                parts.push(v.title || '');
+                fields.push(v.title || '');
                 if (Array.isArray(v.tracks)) {
-                  v.tracks.forEach(t => parts.push(t?.title || ''));
+                  v.tracks.forEach(t => fields.push(t?.title || ''));
                 }
               } else {
-                parts.push(v || '');
+                fields.push(v || '');
               }
             });
           }
 
-          const haystack = norm(parts.join(' '));
-          const tokens = norm(search).split(/\s+/).filter(Boolean);
-
-          return matchMulti || tokens.every(tok => haystack.includes(tok));
+          return matchMulti || fields.some(f => phraseRegex.test(norm(f)));
         }
 
         return true;
