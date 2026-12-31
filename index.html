@@ -1309,7 +1309,7 @@
 1. EN-TÊTE FIXE (LOGO, ACTIONS, RECHERCHE, TRI & FILTRES)
        ======================================================================= -->
   <div class="sticky-zone" id="topStickyZone">
-    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 30-12-2026 02:30</div>
+    <div style="font-size: 11px; color: var(--text-sub); opacity: 0.7; margin-bottom: 1px;">©️ GD Gemini 2026 Verion Stable 31-12-2026 01:45</div>
     
     <header>
       <div class="logo-container">
@@ -2161,6 +2161,29 @@
       }
     }
 
+    async function sendDjFollowUp() {
+      const input = document.getElementById("djFollowUpInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const apiKey = getGeminiKey();
+      if (!apiKey) return;
+
+      input.value = "";
+      appendDjMessage("user", text);
+      showSpinner();
+
+      try {
+        const reply = await callDjGemini(apiKey, text);
+        hideSpinner();
+        renderDjReply(reply);
+      } catch (e) {
+        hideSpinner();
+        console.error("Erreur Gemini:", e);
+        appendDjMessage("model", `⚠️ Erreur : ${e.message}`);
+      }
+    }
+      
     // =========================================================================
     // 6. ENVOI D'IMAGES SUPABASE STORAGE
     // =========================================================================
